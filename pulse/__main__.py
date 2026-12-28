@@ -15,6 +15,8 @@ def main():
     stage.add_argument('id')
     stage.add_argument('stage', choices=STAGES)
     stage.add_argument('--evidence')
+    history = commands.add_parser('history', help='Show the recorded stages for an opportunity')
+    history.add_argument('id')
     args = parser.parse_args()
     store = Store(args.db)
     try:
@@ -22,6 +24,8 @@ def main():
             print(store.add(args.title, args.source_url))
         elif args.command == 'stage':
             store.update_stage(args.id, args.stage, args.evidence)
+        elif args.command == 'history':
+            print(json.dumps(store.history(args.id), indent=2))
         else:
             print(json.dumps(store.list(), indent=2))
     except (ValueError, KeyError) as exc:

@@ -14,6 +14,7 @@ python -m pulse list
 # Use the ID printed by add:
 python -m pulse stage RECORD_ID Watching
 python -m pulse stage RECORD_ID Submitted --evidence https://example.com/replace-with-receipt
+python -m pulse history RECORD_ID
 ```
 
 The sample is illustrative only. Replace evidence URLs with real accessible records; the starter validates URL syntax but does not fetch or independently verify evidence. It never submits a bid.
@@ -24,11 +25,13 @@ The default database is `data/pulse.db`. To select another database, set `PULSE_
 
 Stages: Imported, Watching, Drafting, Submitted, Received, Awarded, Paid and Passed. New entries always start as Imported. Submitted, Received, Awarded and Paid require an evidence URL. Stages remain user-entered claims. An award requires award evidence; payment requires payment evidence. A research link or AI response is not either.
 
-SQL statements bind parameters. Source and evidence links must use HTTPS and cannot include embedded credentials. The database is local and unencrypted; use an access-controlled disk. There is no multi-user authorization, immutable event history, evidence validation, migration framework, backup automation or deadline scheduler yet. Stage updates replace the current evidence field, so this is not an audit ledger.
+SQL statements bind parameters. Source and evidence links must use HTTPS and cannot include embedded credentials. The database is local and unencrypted. Use an access-controlled disk.
+
+The history command shows recorded stages and evidence URLs in event order. New records and stage updates are saved with their history in the same transaction. On first open, existing records are migrated with one baseline entry each. Its timestamp is null because the old database did not store when the stage was recorded. Later entries use UTC. The history can be changed by anyone who has write access to the SQLite file.
 
 ## Tests and next implementation steps
 
-Tests cover persistence, quoted input, source URL rejection, evidence requirements and invalid updates. Next: add append-only stage history, schema migrations, controlled import/export, authenticated backend and official-notice ingestion. Move storage behind an API before connecting a browser or mobile client.
+Tests cover persistence, quoted input, source URL rejection, evidence requirements, invalid updates and migration of existing records. Planned work includes controlled import/export, an authenticated API for browser and mobile clients, and official-notice ingestion.
 
 ## Repository family
 
